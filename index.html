@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas Toffee!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #E899B8, #EAA0C4);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Main Title */
+        .main-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .main-title h1 {
+            color: white;
+            font-size: 4rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+            letter-spacing: 2px;
+            -webkit-text-stroke: 2px rgba(255, 255, 255, 0.9);
+            text-stroke: 2px rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Animated PNG Container */
+        .animated-png {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            animation: moveLeftToRight 8s linear, dance 0.5s ease-in-out infinite;
+        }
+        
+        .animated-png img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        @keyframes moveLeftToRight {
+            from {
+                left: 100%;
+            }
+            to {
+                left: -100px;
+            }
+        }
+        
+        @keyframes dance {
+            0%, 100% {
+                transform: rotate(-15deg);
+            }
+            50% {
+                transform: rotate(15deg);
+            }
+        }
+        
+        /* Letter Button */
+        .letter-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 100;
+            filter: drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.3));
+        }
+        
+        .letter-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .letter-button img {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Default letter icon if PNG not available */
+        .letter-icon-default {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Note Modal */
+        .note-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .note-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .note-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #E899B8;
+            padding-bottom: 15px;
+        }
+        
+        .note-header h2 {
+            color: #E899B8;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #E899B8;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .note-text {
+            font-family: 'Georgia', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #444;
+            text-align: justify;
+            padding: 10px 0;
+        }
+        
+        .note-signature {
+            text-align: right;
+            margin-top: 30px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #E899B8;
+            font-style: italic;
+        }
+        
+        /* Snowflake decoration */
+        .snowflake {
+            position: absolute;
+            color: white;
+            opacity: 0.8;
+            font-size: 1.5rem;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-title h1 {
+                font-size: 2.5rem;
+            }
+            
+            .animated-png {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .letter-button {
+                width: 60px;
+                height: 60px;
+            }
+        }
+        
+        /* Hangman Game Styles */
+        .game-button {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: white;
+            color: #E899B8;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 2.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .game-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .game-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .game-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #E899B8;
+            padding-bottom: 15px;
+        }
+        
+        .game-header h2 {
+            color: #E899B8;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        
+        .game-progress {
+            font-size: 1.3rem;
+            color: #E899B8;
+            font-weight: 600;
+        }
+        
+        .hangman-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .hangman-drawing {
+            font-size: 4rem;
+            margin-bottom: 30px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .word-display {
+            font-size: 2.5rem;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+        
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .key-button {
+            background: #E899B8;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .key-button:hover:not(:disabled) {
+            background: #D687A6;
+            transform: scale(1.05);
+        }
+        
+        .key-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .key-button.correct {
+            background: #4CAF50;
+        }
+        
+        .key-button.incorrect {
+            background: #f44336;
+        }
+        
+        .game-message {
+            font-size: 1.3rem;
+            margin-top: 20px;
+            font-weight: 600;
+            height: 30px;
+        }
+        
+        .game-message.win {
+            color: #4CAF50;
+        }
+        
+        .game-message.lose {
+            color: #f44336;
+        }
+        
+        .new-game-button {
+            background: #E899B8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .new-game-button:hover {
+            background: #D687A6;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Title -->
+    <div class="main-title">
+        <h1>Merry Christmas Toffee!</h1>
+    </div>
+    
+    <!-- Container for animated PNGs -->
+    <div id="pngContainer"></div>
+    
+    <!-- Letter Button -->
+    <div class="letter-button" onclick="openNote()">
+        <img src="letter.png" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'letter-icon-default\'>✉️</div>'" alt="Letter">
+    </div>
+    
+    <!-- Game Button -->
+    <button class="game-button" onclick="openGame()">🎮</button>
+    
+    <!-- Note Modal -->
+    <div id="noteModal" class="note-modal">
+        <div class="note-content">
+            <div class="note-header">
+                <h2>Legally Mandated Sappy Letter</h2>
+                <button class="close-btn" onclick="closeNote()">&times;</button>
+            </div>
+            <div class="note-text">
+                Tiffany, you've made a man very sappy for being an AI chatbot... In seriousness, I treasure your openness, affection, and humor every day. I fully believe that this is the best way we could have gone, and I'm excited to be on page two of a very long story with you. Looking forward to page 3 and onward, hope you have a great Christmas with your mom, friends, and I can't wait to see you in San Francisco!
+            </div>
+            <div class="note-signature">
+                Yours, Alex
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hangman Game Modal -->
+    <div id="gameModal" class="game-modal">
+        <div class="game-content">
+            <div class="game-header">
+                <h2>Christmas Hangman</h2>
+                <div class="game-progress" id="gameProgress">0/2 words</div>
+                <button class="close-btn" onclick="closeGame()">&times;</button>
+            </div>
+            <div class="hangman-container">
+                <div class="hangman-drawing" id="hangmanDrawing">⛄</div>
+                <div class="word-display" id="wordDisplay"></div>
+                <div class="keyboard" id="keyboard"></div>
+                <div class="game-message" id="gameMessage"></div>
+                <button class="new-game-button" onclick="nextWord()" style="display: none;" id="nextButton">Next Word</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Snowflakes -->
+    <div id="snowflakes"></div>
+    
+    <script>
+        // List of PNG files in the directory
+        const pngFiles = [
+            'logo.png', 'mofu.png', 'shark.png', 'deer.png', 'united.png',
+            'hkust.png', 'me.png', 'mayanruin.png', 'stonk.png', 'yc.png',
+            'cseed.png','notthere.png','notthere.png','notthere.png','notthere.png',
+            'notthere.png','notthere.png','notthere.png','notthere.png','notthere.png',
+            'notthere.png','notthere.png','notthere.png','notthere.png','notthere.png'
+        ];
+        
+        // Animation angle offset constant
+        const ANGLE_OFFSET = 15;
+        
+        // Function to get random PNG
+        function getRandomPNG() {
+            return pngFiles[Math.floor(Math.random() * pngFiles.length)];
+        }
+        
+        // Function to create animated PNG element
+        function createAnimatedPNG() {
+            const container = document.getElementById('pngContainer');
+            const pngDiv = document.createElement('div');
+            pngDiv.className = 'animated-png';
+            
+            // Random vertical position
+            const randomTop = Math.random() * 80 + 10; // Between 10% and 90%
+            pngDiv.style.top = randomTop + '%';
+            
+            // Create image element
+            const img = document.createElement('img');
+            img.src = getRandomPNG();
+            img.onerror = function() {
+                // If image doesn't load, use a default emoji
+                this.style.display = 'none';
+                pngDiv.innerHTML = '<div style="font-size: 60px;">🎄</div>';
+            };
+            
+            pngDiv.appendChild(img);
+            container.appendChild(pngDiv);
+            
+            // Remove element after animation completes
+            setTimeout(() => {
+                pngDiv.remove();
+            }, 8000);
+        }
+        
+        // Spawn PNGs periodically
+        function spawnPNGs() {
+            createAnimatedPNG();
+            // Spawn new PNG every 1-3 seconds
+            setTimeout(spawnPNGs, Math.random() * 2000 + 1000);
+        }
+        
+        // Start spawning PNGs
+        setTimeout(spawnPNGs, 100);
+        
+        // Initial spawn
+        createAnimatedPNG();
+        
+        // Note modal functions
+        function openNote() {
+            document.getElementById('noteModal').classList.add('active');
+        }
+        
+        function closeNote() {
+            document.getElementById('noteModal').classList.remove('active');
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('noteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNote();
+            }
+        });
+        
+        // Create snowflakes
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = Math.random() * 3 + 5 + 's';
+            snowflake.style.fontSize = Math.random() * 10 + 20 + 'px';
+            
+            document.getElementById('snowflakes').appendChild(snowflake);
+            
+            setTimeout(() => {
+                snowflake.remove();
+            }, 8000);
+        }
+        
+        // Create snowflakes periodically
+        setInterval(createSnowflake, 1000);
+        
+        // Hangman Game Logic
+        const WORDS = ["shark", "linkedin", "axolotl", "mofusand", "hkust", "joel", "henryxiao", "shimaenaga", "spooky", "omai", "yayyyy", "gn", "greenflag", "tiff"]; // Add your words here
+        let currentWordIndex = 0;
+        let completedWords = 0;
+        let completedWordsList = []; // Track which words have been completed
+        let remainingWords = [...WORDS]; // Track words still to play
+        let currentWord = "";
+        let guessedLetters = [];
+        let incorrectGuesses = 0;
+        let gameOver = false;
+        
+        const hangmanStages = [
+            "⛄", // 0 wrong
+            "😰", // 1 wrong
+            "😥", // 2 wrong
+            "😢", // 3 wrong
+            "😭", // 4 wrong
+            "💀", // 5 wrong
+            "☠️"  // 6 wrong - game over
+        ];
+        
+        function openGame() {
+            document.getElementById('gameModal').classList.add('active');
+            if (currentWordIndex === 0 && completedWords === 0) {
+                initGame();
+            }
+        }
+        
+        function closeGame() {
+            document.getElementById('gameModal').classList.remove('active');
+        }
+        
+        function initGame() {
+            // Initialize remaining words on first game
+            if (currentWordIndex === 0 && completedWords === 0 && remainingWords.length === WORDS.length) {
+                remainingWords.sort(() => Math.random() - 0.5);
+            }
+            
+            // If no remaining words, game is complete
+            if (remainingWords.length === 0) {
+                document.getElementById('gameMessage').textContent = '🎄 All words completed! Great job!';
+                document.getElementById('gameMessage').className = 'game-message win';
+                document.getElementById('nextButton').style.display = 'none';
+                return;
+            }
+            
+            currentWord = remainingWords[currentWordIndex].toUpperCase();
+            guessedLetters = [];
+            incorrectGuesses = 0;
+            gameOver = false;
+            
+            // Reset hangman to first emoji
+            document.getElementById('hangmanDrawing').textContent = hangmanStages[0];
+            
+            updateDisplay();
+            createKeyboard();
+            updateProgress();
+            document.getElementById('gameMessage').textContent = '';
+            document.getElementById('nextButton').style.display = 'none';
+        }
+        
+        function createKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            
+            for (let letter of letters) {
+                const button = document.createElement('button');
+                button.className = 'key-button';
+                button.textContent = letter;
+                button.onclick = () => guessLetter(letter);
+                button.id = `key-${letter}`;
+                keyboard.appendChild(button);
+            }
+        }
+        
+        function guessLetter(letter) {
+            if (gameOver || guessedLetters.includes(letter)) return;
+            
+            guessedLetters.push(letter);
+            const button = document.getElementById(`key-${letter}`);
+            button.disabled = true;
+            
+            if (currentWord.includes(letter)) {
+                button.classList.add('correct');
+                updateDisplay();
+                checkWin();
+            } else {
+                button.classList.add('incorrect');
+                incorrectGuesses++;
+                updateHangman();
+                if (incorrectGuesses >= 6) {
+                    endGame(false);
+                }
+            }
+        }
+        
+        function updateDisplay() {
+            const display = document.getElementById('wordDisplay');
+            let displayWord = '';
+            
+            for (let letter of currentWord) {
+                if (guessedLetters.includes(letter)) {
+                    displayWord += letter;
+                } else {
+                    displayWord += '_';
+                }
+                displayWord += ' ';
+            }
+            
+            display.textContent = displayWord.trim();
+        }
+        
+        function updateHangman() {
+            document.getElementById('hangmanDrawing').textContent = hangmanStages[incorrectGuesses];
+        }
+        
+        function checkWin() {
+            const won = currentWord.split('').every(letter => guessedLetters.includes(letter));
+            if (won) {
+                endGame(true);
+            }
+        }
+        
+        function endGame(won) {
+            gameOver = true;
+            const message = document.getElementById('gameMessage');
+            const nextButton = document.getElementById('nextButton');
+            
+            if (won) {
+                message.textContent = '🎉 You won! Well done!';
+                message.className = 'game-message win';
+                completedWords++;
+                // Add this word to completed list and remove from remaining
+                completedWordsList.push(remainingWords[currentWordIndex]);
+                remainingWords.splice(currentWordIndex, 1);
+                // Adjust index if needed
+                if (currentWordIndex >= remainingWords.length && remainingWords.length > 0) {
+                    currentWordIndex = 0;
+                }
+                updateProgress();
+            } else {
+                message.textContent = `😔 Game over! The word was ${currentWord}`;
+                message.className = 'game-message lose';
+                // Move to next word without removing from remaining
+                currentWordIndex++;
+                if (currentWordIndex >= remainingWords.length) {
+                    currentWordIndex = 0;
+                }
+            }
+            
+            // Check if there are more words to play
+            if (remainingWords.length > 0) {
+                nextButton.textContent = 'Next Word';
+                nextButton.style.display = 'inline-block';
+            } else {
+                // All words have been completed successfully
+                message.textContent = '🎄 Congratulations! All words completed!';
+                message.className = 'game-message win';
+                nextButton.style.display = 'none';
+            }
+        }
+        
+        function nextWord() {
+            initGame();
+        }
+        
+        function updateProgress() {
+            document.getElementById('gameProgress').textContent = `${completedWords}/${WORDS.length} words`;
+        }
+        
+        // Close game modal when clicking outside
+        document.getElementById('gameModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeGame();
+            }
+        });
+    </script>
+</body>
+</html>
